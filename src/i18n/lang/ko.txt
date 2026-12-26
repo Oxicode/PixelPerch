@@ -772,3 +772,11 @@ The backup couldn't be saved.	백업을 저장하지 못했습니다.
 This is no PixelPerch backup, or it is damaged.	PixelPerch 백업이 아니거나 손상된 파일입니다.
 The backup couldn't be restored. Nothing was changed.	백업을 복원하지 못했습니다. 바뀐 것은 없습니다.
 Do not disturb	방해 금지
+Ping	핑
+Router	공유기
+How fast your router and the internet answer	공유기와 인터넷의 응답 속도
+Show the Ping tab	Ping 탭 표시
+It asks once a second, and only while the tab is open	탭이 열려 있는 동안에만 1초에 한 번 요청합니다
+That is not an IPv4 address	IPv4 주소가 아닙니다
+DNS server	DNS 서버
+1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do	1.1.1.1은 Cloudflare, 8.8.8.8은 Google입니다. 어떤 IPv4 주소든 됩니다

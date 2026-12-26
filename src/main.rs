@@ -41,6 +41,7 @@ mod tools;
 mod ui;
 mod update;
 mod wallpaper;
+mod ping;
 mod widgets;
 mod window;
 mod winver;

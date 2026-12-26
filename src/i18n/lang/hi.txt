@@ -772,3 +772,11 @@ The backup couldn't be saved.	बैकअप सहेजा नहीं ज�
 This is no PixelPerch backup, or it is damaged.	यह PixelPerch का बैकअप नहीं है, या यह खराब है।
 The backup couldn't be restored. Nothing was changed.	बैकअप पुनर्स्थापित नहीं हो सका। कुछ भी नहीं बदला गया।
 Do not disturb	परेशान न करें
+Ping	पिंग
+Router	राउटर
+How fast your router and the internet answer	आपका राउटर और इंटरनेट कितनी तेज़ी से जवाब देते हैं
+Show the Ping tab	Ping टैब दिखाएँ
+It asks once a second, and only while the tab is open	हर सेकंड एक बार पूछता है, और केवल टैब खुला होने पर
+That is not an IPv4 address	यह IPv4 पता नहीं है
+DNS server	DNS सर्वर
+1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do	1.1.1.1 Cloudflare का है, 8.8.8.8 Google का; कोई भी IPv4 पता चलेगा

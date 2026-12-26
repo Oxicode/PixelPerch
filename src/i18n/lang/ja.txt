@@ -772,3 +772,11 @@ The backup couldn't be saved.	バックアップを保存できませんでし�
 This is no PixelPerch backup, or it is damaged.	PixelPerch のバックアップではないか、壊れています。
 The backup couldn't be restored. Nothing was changed.	バックアップを復元できませんでした。何も変更されていません。
 Do not disturb	応答不可
+Ping	Ping
+Router	ルーター
+How fast your router and the internet answer	ルーターとインターネットの応答の速さ
+Show the Ping tab	Ping タブを表示
+It asks once a second, and only while the tab is open	タブを開いている間だけ、毎秒 1 回問い合わせます
+That is not an IPv4 address	IPv4 アドレスではありません
+DNS server	DNS サーバー
+1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do	1.1.1.1 は Cloudflare、8.8.8.8 は Google。どの IPv4 アドレスでも使えます

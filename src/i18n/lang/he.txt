@@ -773,3 +773,11 @@ The backup couldn't be saved.	לא ניתן היה לשמור את הגיבוי.
 This is no PixelPerch backup, or it is damaged.	זה אינו גיבוי של PixelPerch, או שהוא פגום.
 The backup couldn't be restored. Nothing was changed.	לא ניתן היה לשחזר את הגיבוי. דבר לא השתנה.
 Do not disturb	נא לא להפריע
+Ping	פינג
+Router	נתב
+How fast your router and the internet answer	כמה מהר הנתב והאינטרנט עונים
+Show the Ping tab	הצגת הלשונית Ping
+It asks once a second, and only while the tab is open	נשלחת בקשה פעם בשנייה, ורק כשהלשונית פתוחה
+That is not an IPv4 address	זו לא כתובת IPv4
+DNS server	שרת DNS
+1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do	1.1.1.1 של Cloudflare,‏ 8.8.8.8 של Google; אפשר כל כתובת IPv4

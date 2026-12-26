@@ -442,6 +442,7 @@ fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
         PanelId::Clipboard => Box::new(crate::clipboard::panel::ClipPanel::new()),
         PanelId::Notifications => Box::new(crate::notifications::panel::NotifPanel::new(tx)),
         PanelId::Controls => Box::new(crate::controls::panel::ControlsPanel::new()),
+        PanelId::Ping => Box::new(crate::ping::panel::PingPanel::new()),
     }
 }
 
@@ -1767,6 +1768,7 @@ impl App {
             | AppEvent::DailyWallpaper
             | AppEvent::Search(_)
             | AppEvent::TaskSample(_)
+            | AppEvent::Ping(_)
             | AppEvent::ClipboardChanged
             | AppEvent::Notifications(_)
             | AppEvent::NotificationAccess(_)

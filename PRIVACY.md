@@ -1,6 +1,6 @@
 # Privacy
 
-Last changed: 9 December 2026. This is for PixelPerch from the Microsoft Store
+Last changed: 26 December 2026. This is for PixelPerch from the Microsoft Store
 and from GitHub.
 
 **In short:** PixelPerch has no account, no advertising and no tracking. Its
@@ -45,6 +45,7 @@ last five restores.
 | [Wallhaven](https://wallhaven.cc), [Picsum](https://picsum.photos), [Bing](https://www.bing.com) | in the Wallpapers tab, and once a day with "Daily" on | the section you look at |
 | [LRCLIB](https://lrclib.net) | while music plays, with "Synced lyrics" on (off at first) | the song's title and artist |
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted a calendar's link in Settings | a request for that calendar, by its link |
+| [Cloudflare](https://1.1.1.1) (1.1.1.1), or the DNS server you choose | once a second while the Ping tab is open (off at first) | a ping |
 | Google | only when you pick "Search the web for …", in your browser | the words you typed |
 | GitHub | only the copy from GitHub: every hour, with "Look for updates" on | a request for the newest version |
 

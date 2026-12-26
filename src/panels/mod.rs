@@ -27,6 +27,7 @@ pub enum PanelId {
     Clipboard,
     Notifications,
     Controls,
+    Ping,
 }
 
 impl PanelId {
@@ -47,6 +48,7 @@ impl PanelId {
             PanelId::Clipboard => "clipboard",
             PanelId::Notifications => "notifications",
             PanelId::Controls => "controls",
+            PanelId::Ping => "ping",
         }
     }
 
@@ -67,6 +69,7 @@ impl PanelId {
             "clipboard" => Some(PanelId::Clipboard),
             "notifications" => Some(PanelId::Notifications),
             "controls" => Some(PanelId::Controls),
+            "ping" => Some(PanelId::Ping),
             _ => None,
         }
     }
@@ -89,6 +92,7 @@ impl PanelId {
             PanelId::Clipboard => k!("Clipboard"),
             PanelId::Notifications => k!("Notifications"),
             PanelId::Controls => k!("Quick Controls"),
+            PanelId::Ping => k!("Ping"),
         }
     }
 
@@ -110,6 +114,7 @@ impl PanelId {
             PanelId::Clipboard => '\u{E77F}',
             PanelId::Notifications => '\u{EA8F}',
             PanelId::Controls => '\u{E713}',
+            PanelId::Ping => '\u{EC05}',
         }
     }
 }

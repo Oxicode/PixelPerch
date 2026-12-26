@@ -772,3 +772,11 @@ The backup couldn't be saved.	無法儲存備份。
 This is no PixelPerch backup, or it is damaged.	這不是 PixelPerch 備份，或者檔案已損壞。
 The backup couldn't be restored. Nothing was changed.	無法還原備份。沒有任何更改。
 Do not disturb	請勿打擾
+Ping	Ping
+Router	路由器
+How fast your router and the internet answer	路由器和網際網路的回應速度
+Show the Ping tab	顯示 Ping 分頁
+It asks once a second, and only while the tab is open	每秒請求一次，且僅在分頁開啟時
+That is not an IPv4 address	這不是 IPv4 位址
+DNS server	DNS 伺服器
+1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do	1.1.1.1 屬於 Cloudflare，8.8.8.8 屬於 Google；任何 IPv4 位址都可以

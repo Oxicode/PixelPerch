@@ -772,3 +772,11 @@ The backup couldn't be saved.	Yedek kaydedilemedi.
 This is no PixelPerch backup, or it is damaged.	Bu bir PixelPerch yedeği değil ya da bozuk.
 The backup couldn't be restored. Nothing was changed.	Yedek geri yüklenemedi. Hiçbir şey değiştirilmedi.
 Do not disturb	Rahatsız etmeyin
+Ping	Ping
+Router	Yönlendirici
+How fast your router and the internet answer	Yönlendiricinizin ve internetin yanıt hızı
+Show the Ping tab	Ping sekmesini göster
+It asks once a second, and only while the tab is open	Saniyede bir, yalnızca sekme açıkken sorar
+That is not an IPv4 address	Bu bir IPv4 adresi değil
+DNS server	DNS sunucusu
+1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do	1.1.1.1 Cloudflare'in, 8.8.8.8 Google'ın; herhangi bir IPv4 adresi olur

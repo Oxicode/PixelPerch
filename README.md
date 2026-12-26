@@ -150,6 +150,10 @@ in **Settings, General**.
 
 **Todo**: tasks to tick off. Write "pay rent friday" and it gets that day; overdue ones turn red, and done ones fold away under "3 done".
 
+**Ping**: how fast your router and the internet answer, as a graph of the last
+minute and a half, and how many answers were lost. Off at first: switch it on in
+**Settings, Ping**. There you can also choose the DNS server to ask (1.1.1.1 at first).
+
 **Popups**: volume, brightness, microphone, Caps Lock, Bluetooth devices,
 reminders and new notifications show in the island for a moment. A Wi-Fi
 network joined or left, and a Bluetooth device going away, can too: both are
@@ -331,6 +335,7 @@ files is sent.
 | Wallhaven, Picsum, Bing | in the Wallpapers tab, and once a day with "Daily" on | the section you look at |
 | LRCLIB | while music plays, with "Synced lyrics" on (off at first) | the song's title and artist |
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted its link in Settings, Calendar | a request for that calendar, by its link |
+| Cloudflare (1.1.1.1), or the DNS server you choose | once a second while the Ping tab is open (off at first) | a ping |
 | Google | only when you pick "Search the web for …" | the words you typed |
 
 As with any website, these services see your internet address. The whole

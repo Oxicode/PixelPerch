@@ -772,3 +772,11 @@ The backup couldn't be saved.	Không thể lưu bản sao lưu.
 This is no PixelPerch backup, or it is damaged.	Đây không phải bản sao lưu của PixelPerch, hoặc tệp đã hỏng.
 The backup couldn't be restored. Nothing was changed.	Không thể khôi phục bản sao lưu. Chưa có gì thay đổi.
 Do not disturb	Không làm phiền
+Ping	Ping
+Router	Bộ định tuyến
+How fast your router and the internet answer	Bộ định tuyến và internet trả lời nhanh đến đâu
+Show the Ping tab	Hiện thẻ Ping
+It asks once a second, and only while the tab is open	Hỏi mỗi giây một lần, và chỉ khi thẻ đang mở
+That is not an IPv4 address	Đó không phải là địa chỉ IPv4
+DNS server	Máy chủ DNS
+1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do	1.1.1.1 của Cloudflare, 8.8.8.8 của Google; địa chỉ IPv4 nào cũng được

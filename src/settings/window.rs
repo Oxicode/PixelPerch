@@ -2,9 +2,10 @@
 //! a sidebar of pages with coloured icons, and rows of switches, choices
 //! and sliders grouped into glass cards. Every change is
 //! written straight into config.toml, which the island already watches, so
-//! it applies live.
+//! it applies live. Only the Ping tab's server has a file of its own.
 
 use std::cell::Cell;
+use std::net::Ipv4Addr;
 use std::ops::Range;
 use std::time::{Duration, Instant};
 
@@ -27,7 +28,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     CS_HREDRAW, CS_VREDRAW, KillTimer, SetTimer, WM_TIMER, HWND_NOTOPMOST, HWND_TOPMOST, SWP_NOMOVE, SWP_NOSIZE, CW_USEDEFAULT, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, GetClientRect,
     GetSystemMetrics, GetWindowLongPtrW, HICON, IDC_ARROW, IMAGE_ICON, IsIconic, LR_DEFAULTCOLOR, LoadCursorW, LoadIconW, LoadImageW, MINMAXINFO,
     SM_CXSMICON, SM_CYSMICON, RegisterClassExW, SW_RESTORE, SW_SHOWNORMAL,
-    SWP_NOACTIVATE, SWP_NOZORDER, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, SetWindowTextW, ShowWindow, WM_ACTIVATE, WM_CAPTURECHANGED,
+    SWP_NOACTIVATE, SWP_NOZORDER, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, SetWindowTextW, ShowWindow, WM_ACTIVATE, WM_CAPTURECHANGED, WM_CHAR,
     WM_CLOSE, WM_DPICHANGED, WM_GETMINMAXINFO, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCDESTROY,
     WM_SIZE, WNDCLASSEXW, WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW,
 };
@@ -44,8 +45,10 @@ use crate::config::{self, Config, Rgba, Theme};
 use crate::i18n::{tr, trf};
 use crate::layout::RectF;
 use crate::log;
+use crate::ping::server;
 use crate::render::device::RenderDevice;
 use crate::update::Status;
+use crate::ui::field::Field;
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 use crate::ui::touch;
 
@@ -72,7 +75,7 @@ const BOTTOM_ROOM: f32 = 28.0;
 const WHEEL_STEP: f32 = 60.0;
 /// The sidebar's pages: where the first is, how far apart, how tall.
 const NAV_TOP: f32 = 82.0;
-const NAV_STEP: f32 = 40.0;
+const NAV_STEP: f32 = 38.0;
 const NAV_H: f32 = 36.0;
 /// From the window's side to a sidebar line.
 const NAV_X: f32 = 8.0;
@@ -121,6 +124,8 @@ enum Hit {
     InstallUpdate,
     Cal(CalHit),
     Apps(AppsHit),
+    /// Type the address of the Ping tab's server.
+    Server,
 }
 
 /// Looks again while a calendar link is being checked.
@@ -152,6 +157,13 @@ struct Win {
     light: bool,
 }
 
+/// An address being typed.
+struct Typing {
+    field: Field,
+    /// Enter was pressed, and it isn't one.
+    refused: bool,
+}
+
 /// What the window shows, and everything needed to draw it.
 struct View {
     pages: Vec<Page>,
@@ -166,6 +178,9 @@ struct View {
     apps_said: Option<&'static str>,
     /// Why the last change wasn't saved, until one is.
     unsaved: Option<String>,
+    /// The Ping tab's server, and what is typed for another.
+    server: Ipv4Addr,
+    typing: Option<Typing>,
     /// The mouse, for what lights up under it.
     ptr: Pointer,
     /// The client area in DIPs.
@@ -350,7 +365,7 @@ impl Win {
             content,
             surface,
             text: TextCache::default(),
-            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
+            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, server: server::load(&server::file()), typing: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
             hits: Vec::new(),
             finger: None,
             tracking: false,
@@ -474,7 +489,13 @@ impl Win {
                 }
                 self.redraw();
             }
+            WM_CHAR if self.view.typing.is_some() => {
+                if let Some(c) = char::from_u32(wparam.0 as u32) {
+                    self.on_char(c);
+                }
+            }
             WM_CLOSE => unsafe {
+                self.take_typed(false);
                 let _ = DestroyWindow(self.hwnd);
             },
             _ => return None,
@@ -588,7 +609,12 @@ impl Win {
     }
 
     fn on_down(&mut self, (x, y): (f32, f32)) {
-        let Some(hit) = self.hit_at((x, y)) else {
+        let hit = self.hit_at((x, y));
+        if self.view.typing.is_some() && !matches!(hit, Some(Hit::Server)) {
+            self.take_typed(false);
+            self.redraw();
+        }
+        let Some(hit) = hit else {
             return;
         };
         match hit {
@@ -662,8 +688,54 @@ impl Win {
             }
             Hit::Cal(h) => self.on_calendar(h),
             Hit::Apps(h) => self.on_apps(h),
+            Hit::Server => {
+                if self.view.typing.is_none() {
+                    let mut field = Field::default();
+                    field.text = self.view.server.to_string();
+                    // Chosen as a whole: typing replaces it.
+                    field.type_char(CTRL_A);
+                    field.focus(self.hwnd);
+                    self.view.typing = Some(Typing { field, refused: false });
+                }
+            }
         }
         self.redraw();
+    }
+
+    fn on_char(&mut self, c: char) {
+        let Some(t) = self.view.typing.as_mut() else { return };
+        match c {
+            '\r' => self.take_typed(true),
+            '\u{1b}' => self.view.typing = None,
+            c => {
+                t.refused = false;
+                if c == CTRL_V {
+                    let text = crate::clipboard::watch::read_text(self.hwnd).unwrap_or_default();
+                    t.field.paste(&text);
+                } else {
+                    t.field.type_char(c);
+                }
+            }
+        }
+        self.redraw();
+    }
+
+    /// Keeps the address typed. One that isn't an address is said to be
+    /// wrong after Enter (`stay`), and dropped otherwise.
+    fn take_typed(&mut self, stay: bool) {
+        let Some(mut t) = self.view.typing.take() else { return };
+        match server::typed(&t.field.text) {
+            Some(a) if a != self.view.server => {
+                self.view.server = a;
+                server::save(&server::file(), a);
+            }
+            Some(_) => {}
+            None if stay => {
+                t.refused = true;
+                self.view.typing = Some(t);
+            }
+            None => {}
+        }
     }
 
     fn on_apps(&mut self, h: AppsHit) {
@@ -901,6 +973,7 @@ impl View {
             }
             Control::Choice { options, .. } => widgets::segments_width(p, &labels(options)),
             Control::Slider { .. } => SLIDER_W + VALUE_W,
+            Control::Server => SERVER_W,
             _ => 0.0,
         }
     }
@@ -946,6 +1019,7 @@ impl View {
                 hits.extend(segs.into_iter().zip(options.iter()).map(|(s, (v, _))| (s, Hit::Choice(table, key, v))));
             }
             Control::Slider { .. } => self.draw_slider(p, right, cy, i, row, hits),
+            Control::Server => self.draw_server(p, RectF { x: right - SERVER_W, y: cy - SERVER_H / 2.0, w: SERVER_W, h: SERVER_H }, hits),
             Control::Themes => self.draw_themes(p, r, hits),
             Control::Muted => {
                 let hint = tr("None. Use the bell-off button on a notification to mute its app.");
@@ -986,7 +1060,12 @@ impl View {
         p.text(tr(row.label), RectF { x: r.x + INSET, y: top, w, h: 20.0 }, &label);
         if has_desc {
             let d = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
-            p.text(tr(row.desc), RectF { x: r.x + INSET, y: top + 21.0, w, h: 18.0 }, &d);
+            let refused = self.typing.as_ref().is_some_and(|t| t.refused);
+            let (words, d) = match row.control {
+                Control::Server if refused => (k!("That is not an IPv4 address"), TextStyle { color: if widgets::is_light() { TROUBLE_LIGHT } else { TROUBLE }, ..d }),
+                _ => (row.desc, d),
+            };
+            p.text(tr(words), RectF { x: r.x + INSET, y: top + 21.0, w, h: 18.0 }, &d);
         }
     }
 
@@ -1004,6 +1083,26 @@ impl View {
         let st = TextStyle { size: 12.0, color: faint(0xC8), align: Align::Right, mono: true, ..TextStyle::default() };
         p.text(&format!("{}{unit}", slider_toml(v, *step)), RectF { x: track.x - VALUE_W, y: cy - 9.0, w: VALUE_W - 16.0, h: 18.0 }, &st);
         hits.push((hit, Hit::Slider(i, track)));
+    }
+
+    /// The box with the server's address, typed into after a click.
+    fn draw_server(&self, p: &mut Painter, b: RectF, hits: &mut Vec<(RectF, Hit)>) {
+        let typing = self.typing.as_ref();
+        let fill = if typing.is_some() || self.ptr.look(b) == Look::Idle { 0x0F } else { 0x15 };
+        p.round_rect(b, R_CONTROL, faint(fill));
+        let trouble = if widgets::is_light() { TROUBLE_LIGHT } else { TROUBLE };
+        let (edge, thick) = match typing {
+            Some(t) if t.refused => (trouble, 1.5),
+            Some(_) => (p.theme.accent, 1.5),
+            None => (faint(0x12), 1.0),
+        };
+        p.round_rect_stroke(b, R_CONTROL, thick, edge);
+        let inner = RectF { x: b.x + 12.0, w: b.w - 24.0, ..b };
+        match typing {
+            Some(t) => t.field.draw(p, inner, "", 13.0),
+            None => p.text(&self.server.to_string(), inner, &TextStyle { size: 13.0, color: ink(), ..TextStyle::default() }),
+        }
+        hits.push((b, Hit::Server));
     }
 
     fn draw_themes(&self, p: &mut Painter, r: RectF, hits: &mut Vec<(RectF, Hit)>) {
@@ -1161,6 +1260,14 @@ const ROW_DESC_H: f32 = 64.0;
 /// A slider's track, and the room for its value to its left.
 const SLIDER_W: f32 = 220.0;
 const VALUE_W: f32 = 80.0;
+
+/// The box of the server's address.
+const SERVER_W: f32 = 170.0;
+const SERVER_H: f32 = 32.0;
+
+/// What Windows types for Ctrl+A and Ctrl+V.
+const CTRL_A: char = '\u{1}';
+const CTRL_V: char = '\u{16}';
 
 /// Theme cards.
 const SWATCH_W: f32 = 104.0;
@@ -1406,7 +1513,7 @@ mod tests {
     fn view(title: &str, ptr: Pointer) -> View {
         let pages = pages();
         let page = pages.iter().position(|p| p.title == title).expect("page");
-        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, ptr, size: (W, H), flip: None };
+        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, server: server::USUAL, typing: None, ptr, size: (W, H), flip: None };
         v.clamp_scroll();
         v
     }
@@ -1516,6 +1623,22 @@ mod tests {
         crate::ui::painter::shot::take("settings-backup-narrow", MIN_W as u32, (MIN_H - 32.0) as u32, |p| narrow.draw(p, true, &mut Vec::new()));
         crate::i18n::set(crate::i18n::Lang::En);
         backup::forget();
+    }
+
+    #[test]
+    fn the_ping_page_switches_its_tab_and_has_a_box_for_the_server() {
+        let hits = drawn("settings-ping", &view("Ping", Pointer::default()));
+        assert!(hits.iter().any(|(_, h)| matches!(h, Hit::Panel("ping", true))), "off at first");
+        assert_eq!(hits.iter().filter(|(_, h)| matches!(h, Hit::Server)).count(), 1);
+    }
+
+    #[test]
+    #[ignore = "pictures to look at"]
+    fn picture_settings_ping() {
+        let mut v = view("Ping", Pointer::default());
+        v.cfg.panels.push("ping".into());
+        v.typing = Some(Typing { field: Field::typed("9.9.9"), refused: true });
+        drawn("settings-ping-typing", &v);
     }
 
     #[test]

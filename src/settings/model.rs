@@ -13,6 +13,7 @@ use crate::window::hotkeys::Hotkey;
 fn panel_words(id: PanelId) -> &'static str {
     match id {
         PanelId::ScreenTime => k!("Off: nothing is counted. It never leaves your PC."),
+        PanelId::Ping => k!("How fast your router and the internet answer"),
         _ => "",
     }
 }
@@ -52,6 +53,8 @@ pub enum Control {
     AiAdd,
     /// The music player the island follows.
     Player,
+    /// The address of the Ping tab's DNS server, typed.
+    Server,
     /// The languages as chips (`general.language`).
     Language,
 }
@@ -635,6 +638,16 @@ pub fn pages() -> Vec<Page> {
                     toggle("notifications", "without_banners", |c| c.notifications.without_banners),
                 ),
                 row(k!("Muted apps"), k!("These never pop up"), Control::Muted),
+            ],
+        },
+        Page {
+            title: k!("Ping"),
+            glyph: '\u{EC05}',
+            subtitle: k!("How fast your router and the internet answer"),
+            colour: Rgba(0x35, 0x9F, 0xC2, 0xFF),
+            rows: vec![
+                row(k!("Show the Ping tab"), k!("It asks once a second, and only while the tab is open"), Control::Panel("ping")),
+                row(k!("DNS server"), k!("1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do"), Control::Server),
             ],
         },
         Page { title: k!("Data & about"), glyph: '\u{E946}', subtitle: k!("Where things are kept, and the version"), colour: Rgba(0xA0, 0x71, 0x4F, 0xFF), rows: vec![row(k!("Data folder"), k!("Settings and clipboard history live here"), Control::DataFolder), row(k!("Backup"), k!("Settings, notes, tasks and reminders in one file"), Control::Backup), row(k!("Updates"), "", Control::Updates)] },

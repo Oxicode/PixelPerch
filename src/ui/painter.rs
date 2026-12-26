@@ -486,13 +486,18 @@ impl Painter<'_> {
     /// sits at the right edge; `capacity` readings span the full width, so a
     /// short history fills only the right-hand part.
     pub fn area_chart(&mut self, values: &[f32], capacity: usize, r: RectF, c: Rgba) {
+        self.area_chart_to(values, capacity, r, r.x + r.w, c, true);
+    }
+
+    /// The same for a stretch of readings that ends at `right`, with or
+    /// without the dot at its end.
+    pub fn area_chart_to(&mut self, values: &[f32], capacity: usize, r: RectF, right: f32, c: Rgba, dot: bool) {
         const PER_SEG: usize = 4;
         if values.len() < 2 || capacity < 2 {
             return;
         }
         let curve = crate::ui::curves::smooth(values, PER_SEG);
         let step = r.w / ((capacity - 1) * PER_SEG) as f32;
-        let right = r.x + r.w;
         let last = curve.len() - 1;
         let pts: Vec<Vector2> = curve
             .iter()
@@ -509,8 +514,10 @@ impl Painter<'_> {
             }
         }
         self.stroke(&pts, 1.6, c);
-        let end = pts[last];
-        self.circle(end.x, end.y, 2.4, c);
+        if dot {
+            let end = pts[last];
+            self.circle(end.x, end.y, 2.4, c);
+        }
     }
 
     /// A line whose colour fades from `c` at `from` to clear at `to`.
@@ -710,7 +717,11 @@ pub mod shot {
 
     /// One of several of the same tab, for scripts/film.py.
     pub fn tab_as(name: &str, id: PanelId, f: impl FnOnce(&mut Painter, RectF, &mut Vec<HitRegion>)) {
-        let order = crate::panels::panel_order(&crate::config::Config::default().panels);
+        let mut order = crate::panels::panel_order(&crate::config::Config::default().panels);
+        // One that is off at first.
+        if !order.contains(&id) {
+            order.push(id);
+        }
         let island = crate::config::IslandCfg::default();
         let shoulders = 2.0 * crate::layout::shoulder_dip(&island, crate::layout::SizeClass::Expanded);
         let w = std::env::var("NP_WIDTH").ok().and_then(|w| w.parse().ok()).unwrap_or(island.expanded_w) - shoulders;

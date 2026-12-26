@@ -2,6 +2,7 @@
 +{} more
 0 min
 1 event
+1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do
 7 days
 A note before events
 A thin strip at the end of the dock
@@ -121,6 +122,7 @@ Ctrl+Shift+S
 Ctrl+Shift+Space
 Ctrl+Space
 DISK
+DNS server
 Daily
 Data & about
 Data folder
@@ -211,6 +213,7 @@ Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.
 Hold it down and drag
 Hover
 How fast the dock moves
+How fast your router and the internet answer
 How large the app icons are
 How long the pointer rests before it opens
 How long volume, caps lock… popups stay
@@ -235,6 +238,7 @@ Into Word it needs Office or LibreOffice
 Into another format
 Island
 Island in the music's colour
+It asks once a second, and only while the tab is open
 It couldn't be put in that folder: {}
 It couldn't be saved
 It couldn't be started: {}
@@ -427,6 +431,7 @@ Permission wasn't given
 Photos
 Pick an area or a window, from any app
 Pin to taskbar
+Ping
 Pinned
 Pinned items are always kept
 PixelPerch Settings
@@ -477,6 +482,7 @@ Restore
 Restore and restart
 Right
 Rose
+Router
 Same as Windows
 Saved as {}
 Saved just now
@@ -511,6 +517,7 @@ Show hidden icons
 Show it
 Show notch
 Show notifications
+Show the Ping tab
 Show the current line on the closed island while playing
 Show tray icon
 Showers
@@ -566,6 +573,7 @@ That file can't be read
 That file has a password
 That file has no name
 That folder can't be written to
+That is not an IPv4 address
 That isn't a calendar link: copy the link first, then press Paste link.
 That kind of file can't be converted
 That link gives a web page, not a calendar: copy the secret (iCal) address.

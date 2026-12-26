@@ -772,3 +772,11 @@ The backup couldn't be saved.	No se pudo guardar la copia de seguridad.
 This is no PixelPerch backup, or it is damaged.	No es una copia de seguridad de PixelPerch, o está dañada.
 The backup couldn't be restored. Nothing was changed.	No se pudo restaurar la copia de seguridad. No se ha cambiado nada.
 Do not disturb	No molestar
+Ping	Ping
+Router	Router
+How fast your router and the internet answer	Qué tan rápido responden tu router e internet
+Show the Ping tab	Mostrar la pestaña Ping
+It asks once a second, and only while the tab is open	Pregunta una vez por segundo, y solo con la pestaña abierta
+That is not an IPv4 address	Eso no es una dirección IPv4
+DNS server	Servidor DNS
+1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do	1.1.1.1 es de Cloudflare, 8.8.8.8 de Google; vale cualquier dirección IPv4
