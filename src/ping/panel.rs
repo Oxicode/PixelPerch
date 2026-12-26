@@ -167,11 +167,12 @@ impl PingPanel {
         }
 
         // Below: the average, the highest and the lost ones, each with its icon.
-        if let Some((avg, max, lost)) = line.stats() {
+        if !line.past.is_empty() {
+            let (avg, max, lost) = line.stats().map_or(("–".into(), "–".into(), 100.0), |(a, m, l)| (short(a), short(m), l));
             let lost_color = if lost > 0.0 { LOST_COLOR } else { theme.subtext };
             let y = r.y + 30.0;
             let col = inner.w / 3.0;
-            let parts = [(GLYPH_AVERAGE, short(avg), theme.subtext), (GLYPH_HIGHEST, short(max), theme.subtext), (GLYPH_LOST, format!("{lost:.0}%"), lost_color)];
+            let parts = [(GLYPH_AVERAGE, avg, theme.subtext), (GLYPH_HIGHEST, max, theme.subtext), (GLYPH_LOST, format!("{lost:.0}%"), lost_color)];
             for (i, (glyph, words, c)) in parts.into_iter().enumerate() {
                 let x = inner.x + i as f32 * col;
                 p.icon(glyph, RectF { x, y, w: 12.0, h: 16.0 }, 10.0, c);
@@ -198,6 +199,14 @@ impl PingPanel {
                 let v: Vec<f32> = values.iter().map(|ms| (ms / top).min(1.0)).collect();
                 let right = plot.x + plot.w - ago as f32 * step;
                 p.area_chart_to(&v, HISTORY, plot, right, color, ago == 0);
+                // One alone makes no line.
+                if let [one] = v[..] {
+                    p.circle(right, plot.y + plot.h * (1.0 - one), if ago == 0 { 2.4 } else { 1.2 }, color);
+                }
+            }
+            // The internet answers past a router that doesn't: that one ignores pings.
+            if line.stats().is_none() && self.dns.stats().is_some() {
+                continue;
             }
             // A mark where nothing came back.
             for (i, _) in line.past.iter().enumerate().filter(|(_, v)| v.is_none()) {

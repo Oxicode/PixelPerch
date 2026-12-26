@@ -725,10 +725,13 @@ impl Win {
     fn take_typed(&mut self, stay: bool) {
         let Some(mut t) = self.view.typing.take() else { return };
         match server::typed(&t.field.text) {
-            Some(a) if a != self.view.server => {
-                self.view.server = a;
-                server::save(&server::file(), a);
-            }
+            Some(a) if a != self.view.server => match server::save(&server::file(), a) {
+                Ok(()) => {
+                    self.view.server = a;
+                    self.view.unsaved = None;
+                }
+                Err(e) => self.view.unsaved = Some(why_unsaved(&SaveError::Disk(e.to_string()))),
+            },
             Some(_) => {}
             None if stay => {
                 t.refused = true;

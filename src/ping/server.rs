@@ -1,11 +1,12 @@
 //! The DNS server to ask, kept in `data\\ping.json`.
 
+use std::io;
 use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::{config, kept, log};
+use crate::{config, kept};
 
 /// Cloudflare's: near everyone, and it answers.
 pub const USUAL: Ipv4Addr = Ipv4Addr::new(1, 1, 1, 1);
@@ -30,10 +31,8 @@ pub fn load(file: &Path) -> Ipv4Addr {
     kept::load::<Kept>(file).server
 }
 
-pub fn save(file: &Path, server: Ipv4Addr) {
-    if let Err(e) = kept::save(file, &Kept { server }) {
-        log::debug(&format!("ping: the server couldn't be saved: {e}"));
-    }
+pub fn save(file: &Path, server: Ipv4Addr) -> io::Result<()> {
+    kept::save(file, &Kept { server })
 }
 
 /// The address typed; nothing typed means the usual one. None:
@@ -68,7 +67,7 @@ mod tests {
         let f = kept::test_file("ping-server");
         assert_eq!(load(&f), USUAL);
         let mine = Ipv4Addr::new(8, 8, 8, 8);
-        save(&f, mine);
+        save(&f, mine).unwrap();
         assert_eq!(load(&f), mine);
         std::fs::write(&f, "{\"server\": \"x\"}").unwrap();
         assert_eq!(load(&f), USUAL);

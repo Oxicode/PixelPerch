@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 use windows::Win32::Foundation::HANDLE;
 use windows::Win32::NetworkManagement::IpHelper::{GetBestRoute, ICMP_ECHO_REPLY, IcmpCloseHandle, IcmpCreateFile, IcmpSendEcho, MIB_IPFORWARDROW};
 
+use super::server::USUAL;
 use super::{Reading, Target};
 use crate::events::{AppEvent, EventSender};
 
@@ -53,7 +54,7 @@ fn run(target: Target, dns: Ipv4Addr, tx: &EventSender, stop: &Receiver<()>) {
             (Target::Dns, _) => Some(dns),
             (Target::Router, Some((a, at))) if at.elapsed() < ROUTER_FRESH => a,
             (Target::Router, _) => {
-                let a = router(dns);
+                let a = router(USUAL);
                 found = Some((a, began));
                 a
             }
@@ -70,7 +71,8 @@ fn run(target: Target, dns: Ipv4Addr, tx: &EventSender, stop: &Receiver<()>) {
     }
 }
 
-/// The first stop on the way to `server`.
+/// The first stop on the way to `server`. One at home has none, so ask for one
+/// on the internet.
 fn router(server: Ipv4Addr) -> Option<Ipv4Addr> {
     let mut row = MIB_IPFORWARDROW::default();
     let e = unsafe { GetBestRoute(net_order(server), None, &mut row) };
@@ -104,7 +106,6 @@ fn ask(icmp: HANDLE, addr: Ipv4Addr) -> Option<f32> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ping::server::USUAL;
 
     #[test]
     fn this_pc_answers_itself_and_nobody_answers_for_an_address_of_no_one() {
