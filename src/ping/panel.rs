@@ -16,6 +16,8 @@ use crate::ui::painter::{Align, Painter, TextStyle};
 
 /// Readings across the graph: a minute and a half.
 const HISTORY: usize = 90;
+/// Stands in the history for the time the tab was closed.
+const CLOSED: f32 = f32::NAN;
 const GAP: f32 = 8.0;
 const RADIUS: f32 = 16.0;
 const TILE_ALPHA: u8 = 0x12;
@@ -50,14 +52,25 @@ impl Line {
         if r.addr.is_some() {
             self.addr = r.addr;
         }
+        self.add(r.ms);
+    }
+
+    fn add(&mut self, v: Option<f32>) {
         if self.past.len() == HISTORY {
             self.past.pop_front();
         }
-        self.past.push_back(r.ms);
+        self.past.push_back(v);
+    }
+
+    /// The tab was closed since the last reading.
+    fn cut(&mut self) {
+        if self.past.back().is_some_and(|v| !v.is_some_and(f32::is_nan)) {
+            self.add(Some(CLOSED));
+        }
     }
 
     fn answers(&self) -> impl Iterator<Item = f32> + '_ {
-        self.past.iter().flatten().copied()
+        self.past.iter().flatten().copied().filter(|ms| !ms.is_nan())
     }
 
     /// The average, the highest, and the share without an answer in percent.
@@ -67,7 +80,8 @@ impl Line {
             return None;
         }
         let sum: f32 = self.answers().sum();
-        let lost = (self.past.len() - n) as f32 / self.past.len() as f32 * 100.0;
+        let lost = self.past.iter().filter(|v| v.is_none()).count();
+        let lost = lost as f32 / (n + lost) as f32 * 100.0;
         Some((sum / n as f32, self.answers().fold(0.0, f32::max), lost))
     }
 
@@ -77,12 +91,13 @@ impl Line {
         let mut open = false;
         for (i, v) in self.past.iter().enumerate() {
             let ago = self.past.len() - 1 - i;
+            let v = v.filter(|ms| !ms.is_nan());
             match (v, open, out.last_mut()) {
                 (Some(v), true, Some(run)) => {
                     run.0 = ago;
-                    run.1.push(*v);
+                    run.1.push(v);
                 }
-                (Some(v), ..) => out.push((ago, vec![*v])),
+                (Some(v), ..) => out.push((ago, vec![v])),
                 (None, ..) => {}
             }
             open = v.is_some();
@@ -138,9 +153,9 @@ impl PingPanel {
         let inner = RectF { x: r.x + PAD, w: r.w - 2.0 * PAD, ..r };
         let soft = TextStyle { size: 11.0, color: theme.subtext, ..TextStyle::default() };
         let (now, unit, c) = match line.past.back() {
-            Some(Some(ms)) => (short(*ms), " ms", theme.text),
+            Some(Some(ms)) if !ms.is_nan() => (short(*ms), " ms", theme.text),
             Some(None) => ("–".to_string(), "", LOST_COLOR),
-            None => ("…".to_string(), "", theme.subtext),
+            _ => ("…".to_string(), "", theme.subtext),
         };
 
         // Above: the name, and the time now.
@@ -223,9 +238,13 @@ impl Panel for PingPanel {
     }
 
     fn on_open(&mut self, ctx: &mut Ctx) {
-        // What was measured before says nothing about the time in between.
         let server = server::load(&server::file());
-        *self = PingPanel { probe: Some(Probe::start(ctx.tx, server)), ..PingPanel::asking(server) };
+        if self.dns.addr != Some(server) {
+            *self = PingPanel::asking(server);
+        }
+        self.router.cut();
+        self.dns.cut();
+        self.probe = Some(Probe::start(ctx.tx, server));
     }
 
     fn on_close(&mut self, _ctx: &mut Ctx) {
@@ -294,6 +313,17 @@ mod tests {
         assert_eq!(l.runs(), [(2, vec![2.0, 4.0]), (0, vec![6.0])]);
         assert_eq!(line(&[None]).stats(), None);
         assert!(line(&[None]).runs().is_empty());
+    }
+
+    #[test]
+    fn time_closed_breaks_the_line_but_is_not_lost() {
+        let mut l = line(&[Some(2.0), None]);
+        l.cut();
+        l.cut();
+        l.add(Some(4.0));
+        assert_eq!(l.past.len(), 4, "one cut, however often it was opened");
+        assert_eq!(l.runs(), [(3, vec![2.0]), (0, vec![4.0])]);
+        assert_eq!(l.stats().map(|(avg, max, lost)| (avg, max, lost.round())), Some((3.0, 4.0, 33.0)));
     }
 
     #[test]

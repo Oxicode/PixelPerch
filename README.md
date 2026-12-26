@@ -153,6 +153,7 @@ in **Settings, General**.
 **Ping**: how fast your router and the internet answer, as a graph of the last
 minute and a half, and how many answers were lost. Off at first: switch it on in
 **Settings, Ping**. There you can also choose the DNS server to ask (1.1.1.1 at first).
+The graph goes on where it was when you open the tab again, until PixelPerch restarts.
 
 **Popups**: volume, brightness, microphone, Caps Lock, Bluetooth devices,
 reminders and new notifications show in the island for a moment. A Wi-Fi

@@ -780,3 +780,6 @@ It asks once a second, and only while the tab is open	हर सेकंड ए
 That is not an IPv4 address	यह IPv4 पता नहीं है
 DNS server	DNS सर्वर
 1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do	1.1.1.1 Cloudflare का है, 8.8.8.8 Google का; कोई भी IPv4 पता चलेगा
+Keep the history for good	इतिहास हमेशा के लिए रखें
+Even after PixelPerch restarts	PixelPerch के दोबारा शुरू होने के बाद भी
+Coming soon	जल्द आ रहा है

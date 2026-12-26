@@ -780,3 +780,6 @@ It asks once a second, and only while the tab is open	每秒請求一次，且�
 That is not an IPv4 address	這不是 IPv4 位址
 DNS server	DNS 伺服器
 1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do	1.1.1.1 屬於 Cloudflare，8.8.8.8 屬於 Google；任何 IPv4 位址都可以
+Keep the history for good	永久保留歷史記錄
+Even after PixelPerch restarts	PixelPerch 重新啟動後也保留
+Coming soon	即將推出

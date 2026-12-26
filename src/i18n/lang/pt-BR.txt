@@ -780,3 +780,6 @@ It asks once a second, and only while the tab is open	Consulta uma vez por segun
 That is not an IPv4 address	Isso não é um endereço IPv4
 DNS server	Servidor DNS
 1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do	1.1.1.1 é da Cloudflare, 8.8.8.8 do Google; qualquer endereço IPv4 serve
+Keep the history for good	Manter o histórico permanentemente
+Even after PixelPerch restarts	Mesmo depois de reiniciar o PixelPerch
+Coming soon	Em breve

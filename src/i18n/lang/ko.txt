@@ -780,3 +780,6 @@ It asks once a second, and only while the tab is open	탭이 열려 있는 동�
 That is not an IPv4 address	IPv4 주소가 아닙니다
 DNS server	DNS 서버
 1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do	1.1.1.1은 Cloudflare, 8.8.8.8은 Google입니다. 어떤 IPv4 주소든 됩니다
+Keep the history for good	기록 영구 보관
+Even after PixelPerch restarts	PixelPerch를 다시 시작한 뒤에도 유지합니다
+Coming soon	출시 예정

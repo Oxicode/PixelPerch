@@ -99,6 +99,7 @@ Cloudy
 Color filters
 Colors
 Colours of the island
+Coming soon
 Connect
 Connected
 Connected, secured
@@ -156,6 +157,7 @@ End task
 Energy saver
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
 Environment variables
+Even after PixelPerch restarts
 Events from the calendars you use
 Every screen
 Export
@@ -254,6 +256,7 @@ Keep on the shelf
 Keep password copies
 Keep pill
 Keep room for the island
+Keep the history for good
 Keep what you copy
 Keeps the clock pill visible even when a fullscreen app is open
 Kept in the Tools tab

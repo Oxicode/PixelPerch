@@ -781,3 +781,6 @@ It asks once a second, and only while the tab is open	נשלחת בקשה פעם
 That is not an IPv4 address	זו לא כתובת IPv4
 DNS server	שרת DNS
 1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do	1.1.1.1 של Cloudflare,‏ 8.8.8.8 של Google; אפשר כל כתובת IPv4
+Keep the history for good	שמירת ההיסטוריה לצמיתות
+Even after PixelPerch restarts	גם אחרי הפעלה מחדש של PixelPerch
+Coming soon	בקרוב

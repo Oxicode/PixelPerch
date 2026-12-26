@@ -55,6 +55,8 @@ pub enum Control {
     Player,
     /// The address of the Ping tab's DNS server, typed.
     Server,
+    /// A switch for what isn't there yet: off, and can't be flipped.
+    Soon,
     /// The languages as chips (`general.language`).
     Language,
 }
@@ -648,6 +650,7 @@ pub fn pages() -> Vec<Page> {
             rows: vec![
                 row(k!("Show the Ping tab"), k!("It asks once a second, and only while the tab is open"), Control::Panel("ping")),
                 row(k!("DNS server"), k!("1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do"), Control::Server),
+                row(k!("Keep the history for good"), k!("Even after PixelPerch restarts"), Control::Soon),
             ],
         },
         Page { title: k!("Data & about"), glyph: '\u{E946}', subtitle: k!("Where things are kept, and the version"), colour: Rgba(0xA0, 0x71, 0x4F, 0xFF), rows: vec![row(k!("Data folder"), k!("Settings and clipboard history live here"), Control::DataFolder), row(k!("Backup"), k!("Settings, notes, tasks and reminders in one file"), Control::Backup), row(k!("Updates"), "", Control::Updates)] },

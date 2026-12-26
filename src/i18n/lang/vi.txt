@@ -780,3 +780,6 @@ It asks once a second, and only while the tab is open	Hỏi mỗi giây một l�
 That is not an IPv4 address	Đó không phải là địa chỉ IPv4
 DNS server	Máy chủ DNS
 1.1.1.1 is Cloudflare's, 8.8.8.8 is Google's; any IPv4 address will do	1.1.1.1 của Cloudflare, 8.8.8.8 của Google; địa chỉ IPv4 nào cũng được
+Keep the history for good	Giữ lịch sử vĩnh viễn
+Even after PixelPerch restarts	Kể cả sau khi PixelPerch khởi động lại
+Coming soon	Sắp có

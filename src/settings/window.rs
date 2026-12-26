@@ -977,6 +977,7 @@ impl View {
             Control::Choice { options, .. } => widgets::segments_width(p, &labels(options)),
             Control::Slider { .. } => SLIDER_W + VALUE_W,
             Control::Server => SERVER_W,
+            Control::Soon => widgets::SWITCH_W + widgets::SWITCH_WORDS_GAP + p.text_width(tr("Coming soon"), &TextStyle { size: 14.0, ..TextStyle::default() }).ceil(),
             _ => 0.0,
         }
     }
@@ -1023,6 +1024,10 @@ impl View {
             }
             Control::Slider { .. } => self.draw_slider(p, right, cy, i, row, hits),
             Control::Server => self.draw_server(p, RectF { x: right - SERVER_W, y: cy - SERVER_H / 2.0, w: SERVER_W, h: SERVER_H }, hits),
+            Control::Soon => {
+                widgets::switch_at(p, right, cy, 0.0, look);
+                widgets::switch_words(p, right, cy, tr("Coming soon"));
+            }
             Control::Themes => self.draw_themes(p, r, hits),
             Control::Muted => {
                 let hint = tr("None. Use the bell-off button on a notification to mute its app.");
