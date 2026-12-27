@@ -75,7 +75,7 @@ const BOTTOM_ROOM: f32 = 28.0;
 const WHEEL_STEP: f32 = 60.0;
 /// The sidebar's pages: where the first is, how far apart, how tall.
 const NAV_TOP: f32 = 82.0;
-const NAV_STEP: f32 = 38.0;
+const NAV_STEP: f32 = 37.0;
 const NAV_H: f32 = 36.0;
 /// From the window's side to a sidebar line.
 const NAV_X: f32 = 8.0;
@@ -1535,7 +1535,7 @@ mod tests {
     #[test]
     fn support_sits_at_the_sidebar_foot_only_when_it_fits_under_the_pages() {
         let n = pages().len();
-        let r = support_spot(H, n).expect("room at the first size");
+        let r = support_spot(START_H - 40.0, n).expect("room at the first size, less the title bar and the edge");
         assert!(r.y >= NAV_TOP + n as f32 * NAV_STEP, "under the last page");
         assert!(r.y + r.h <= H, "inside the window");
         assert_eq!(support_spot(NAV_TOP + n as f32 * NAV_STEP, n), None, "no room, no link");
