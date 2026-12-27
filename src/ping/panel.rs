@@ -229,6 +229,13 @@ impl PingPanel {
                 p.round_rect(RectF { x: x - 1.0, y: plot.y, w: 2.0, h: plot.h }, 1.0, Rgba(LOST_COLOR.0, LOST_COLOR.1, LOST_COLOR.2, 0x70));
             }
         }
+        // A dashed line where the tab was closed.
+        for (i, _) in self.dns.past.iter().enumerate().filter(|(_, v)| v.is_some_and(f32::is_nan)) {
+            let x = plot.x + plot.w - (self.dns.past.len() - 1 - i) as f32 * step;
+            for k in 0..(plot.h / 8.0).ceil() as usize {
+                p.round_rect(RectF { x: x - 0.75, y: plot.y + k as f32 * 8.0, w: 1.5, h: 4.0 }, 0.75, Rgba(theme.text.0, theme.text.1, theme.text.2, 0x80));
+            }
+        }
     }
 }
 
